@@ -1,249 +1,407 @@
-
 <!DOCTYPE html>
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ဆန်စက် စီမံခန့်ခွဲမှုစနစ်</title>
+  <title>ဆန်စက် စီမံခန့်ခွဲမှုစနစ် (Full Suite)</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#22c55e; --warn:#f59e0b; --border:#334155; }
+    :root {
+      --bg:#f4f6f9; --panel:#ffffff; --sidebar:#0f172a; --text:#0f172a; --muted:#64748b;
+      --border:#cbd5e1; --accent:#16a34a; --accent-soft:#dcfce7; --warn:#d97706;
+    }
+    body.dark {
+      --bg:#0b1220; --panel:#1e293b; --sidebar:#090d16; --text:#f8fafc; --muted:#94a3b8;
+      --border:#334155; --accent:#22c55e; --accent-soft:#14532d;
+    }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { position:sticky; top:0; z-index:10; background:#0b1220; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
-    .tabs { display:flex; gap:6px; flex-wrap:wrap; }
-    button { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; }
-    button.active, button.primary { background:var(--accent); color:#052e16; border-color:var(--accent); font-weight:700; }
-    main { max-width:1100px; margin:0 auto; padding:16px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    body { margin:0; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
+    aside {
+      width:245px; background:var(--sidebar); color:#f8fafc; padding:16px 12px;
+      position:fixed; top:0; bottom:0; left:0; z-index:30; overflow-y:auto; transition:transform .2s;
+    }
+    aside.closed { transform:translateX(-100%); }
+    .brand { font-weight:800; font-size:16px; padding:6px 10px 14px; border-bottom:1px solid #1e293b; margin-bottom:10px; }
+    .nav-btn {
+      width:100%; text-align:left; background:transparent; color:#cbd5e1; border:0;
+      padding:10px 12px; border-radius:8px; cursor:pointer; font-size:13px; margin-bottom:4px;
+    }
+    .nav-btn.active, .nav-btn:hover { background:#1e293b; color:#fff; font-weight:700; }
+    .wrap { flex:1; margin-left:245px; display:flex; flex-direction:column; min-width:0; }
+    header {
+      position:sticky; top:0; z-index:20; background:var(--panel); border-bottom:1px solid var(--border);
+      padding:10px 16px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .menu-toggle { display:none; }
+    main { padding:16px; max-width:1280px; width:100%; margin:0 auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; }
     .label { color:var(--muted); font-size:12px; }
-    .val { font-size:22px; font-weight:700; margin-top:4px; }
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:12px; }
-    input, select { width:100%; background:#0f172a; color:var(--text); border:1px solid var(--border); padding:9px 10px; border-radius:8px; }
+    .val { font-size:21px; font-weight:800; margin-top:4px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+    input, select, textarea {
+      width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border);
+      padding:9px 10px; border-radius:8px; font-size:13px;
+    }
+    button {
+      background:var(--panel); color:var(--text); border:1px solid var(--border);
+      padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px;
+    }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:11px; background:#334155; }
+    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; white-space:nowrap; }
+    .table-wrap { overflow:auto; }
+    .steps { display:flex; gap:4px; flex-wrap:wrap; }
+    .step { font-size:11px; padding:3px 7px; border-radius:999px; border:1px solid var(--border); color:var(--muted); }
+    .step.done { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); font-weight:700; }
     .hidden { display:none; }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .voucher { border:2px dashed var(--border); padding:16px; border-radius:12px; background:var(--panel); }
+    @media (max-width: 860px) {
+      aside { transform:translateX(-100%); }
+      aside.open { transform:translateX(0); }
+      .wrap { margin-left:0; }
+      .menu-toggle { display:inline-block; }
+    }
+    @media print {
+      aside, header, .no-print { display:none !important; }
+      .wrap { margin:0; }
+      .card, .voucher { border:1px solid #000; }
+    }
   </style>
 </head>
 <body>
-<header>
-  <div><strong>ဆန်စက် စီမံခန့်ခွဲမှု (Standalone)</strong></div>
-  <div class="tabs">
-    <button class="active" data-tab="dash">Dashboard</button>
-    <button data-tab="lots">စပါးပုံ / ကြိတ်မှု</button>
-    <button data-tab="stock">ရ/ထုတ်/ကျန် & တောင်းကန်</button>
-    <button data-tab="yield">အထွက်နှုန်း</button>
-    <button data-tab="settings">Settings & Backup</button>
+  <aside id="sidebar">
+    <div class="brand">🌾 ဆန်စက် စီမံခန့်ခွဲမှု</div>
+    <button class="nav-btn active" data-tab="dash">Dashboard</button>
+    <button class="nav-btn" data-tab="lots">စပါးပုံ &amp; 5-Step ကြိတ်မှု</button>
+    <button class="nav-btn" data-tab="trade">ရောင်း / ဝယ် စာရင်း</button>
+    <button class="nav-btn" data-tab="stock">ဂိုထောင် / ရ-ထုတ်-ကျန် &amp; ကန်</button>
+    <button class="nav-btn" data-tab="finance">ကိုယ်ပိုင်ငွေရေး &amp; Balance</button>
+    <button class="nav-btn" data-tab="grades">ကုန်အမျိုးအစား / အဆင့်</button>
+    <button class="nav-btn" data-tab="yield">ကြိတ်မှုအထွက်နှုန်း (%)</button>
+    <button class="nav-btn" data-tab="voucher">Voucher / Print</button>
+    <button class="nav-btn" data-tab="settings">Role / Backup &amp; Export</button>
+  </aside>
+
+  <div class="wrap">
+    <header>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <strong id="hdrTitle">Dashboard</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="label" id="hdrRole">Role: Owner</span>
+        <button onclick="toggleTheme()">Light / Dark</button>
+        <button class="primary" onclick="exportJSON()">Backup JSON</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section id="tab-dash">
+        <div class="grid" id="kpis"></div>
+        <div class="card">
+          <h3>စပါးပုံ 5-Step Progress Tracker</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Lot</th><th>ပိုင်ရှင်</th><th>အိတ်</th><th>အစိုဓာတ်</th><th>5-Step အဆင့်</th><th>ခန့်မှန်းကြိတ်ခ</th></tr></thead>
+              <tbody id="dashLots"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOTS -->
+      <section id="tab-lots" class="hidden">
+        <div class="card">
+          <h3>စပါးပုံ အသစ်ထည့်ရန်</h3>
+          <div class="row">
+            <input id="lotCode" placeholder="Lot (ဥပမာ LOT-101)" />
+            <input id="lotOwner" placeholder="ပိုင်ရှင် / ကျေးရွာ" />
+            <input id="lotBags" type="number" placeholder="စပါးအိတ်" />
+            <input id="lotMoist" type="number" step="0.1" placeholder="အစိုဓာတ် %" />
+            <select id="lotGrade"></select>
+            <select id="lotPay"><option>Cash</option><option>KPay</option><option>Wave</option><option>KBZ</option><option>AYA</option></select>
+          </div>
+          <button class="primary" onclick="addLot()">ထည့်မည်</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Lot</th><th>ပိုင်ရှင်</th><th>အိတ်</th><th>အစိုဓာတ်</th><th>အဆင့်</th><th>ငွေချေ</th><th>Progress</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+            <tbody id="lotsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TRADE -->
+      <section id="tab-trade" class="hidden">
+        <div class="card">
+          <h3>ရောင်း / ဝယ် မှတ်တမ်း</h3>
+          <div class="row">
+            <input id="trDate" type="date" />
+            <select id="trType"><option value="ဝယ်">တိုက်ရိုက် စပါးဝယ်</option><option value="ရောင်း">ဆန်/ထွက်ကုန် ရောင်း</option></select>
+            <input id="trParty" placeholder="အမည် / ဝယ်သူ" />
+            <input id="trQty" type="number" step="0.1" placeholder="အိတ် / တင်း" />
+            <input id="trAmt" type="number" placeholder="ငွေပမာဏ (ကျပ်)" />
+          </div>
+          <button class="primary" onclick="addTrade()">သိမ်းမည်</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ရက်စွဲ</th><th>အမျိုးအစား</th><th>အမည်</th><th>ပမာဏ</th><th>ငွေပမာဏ</th></tr></thead>
+            <tbody id="tradeBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STOCK -->
+      <section id="tab-stock" class="hidden">
+        <div class="card">
+          <h3>ဂိုထောင် / စပါး ရ-ထုတ်-ကျန် &amp; တောင်းသွပ်ကန်</h3>
+          <div class="row">
+            <input id="stDate" type="date" />
+            <select id="stType">
+              <option value="အဝင်">အဝင် (စပါး)</option>
+              <option value="အထွက်">အထွက် (ဆန်/စပါး)</option>
+              <option value="တောင်းသွပ်ကန်">တောင်းသွပ်ကန် ကိုင်ထားမှု</option>
+            </select>
+            <input id="stQty" type="number" step="0.1" placeholder="အရေအတွက် / တောင်း" />
+            <input id="stNote" placeholder="ဂိုထောင် / မှတ်ချက်" />
+          </div>
+          <button class="primary" onclick="addStock()">မှတ်တမ်းထည့်မည်</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ရက်စွဲ</th><th>အမျိုးအစား</th><th>ပမာဏ</th><th>မှတ်ချက်</th></tr></thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section id="tab-finance" class="hidden">
+        <div class="card">
+          <h3>ကိုယ်ပိုင်ငွေရေး / အခြားရငွေ / အသုံးစရိတ်</h3>
+          <div class="row">
+            <input id="fnDate" type="date" />
+            <select id="fnType"><option value="ဝင်ငွေ">အခြားရငွေ / ဝင်ငွေ</option><option value="ထွက်ငွေ">စရိတ် / ထွက်ငွေ</option></select>
+            <input id="fnCat" placeholder="ကဏ္ဍ (ဥပမာ လျှပ်စစ်၊ လုပ်အားခ)" />
+            <input id="fnAmt" type="number" placeholder="ငွေပမာဏ (ကျပ်)" />
+          </div>
+          <button class="primary" onclick="addFinance()">ထည့်မည်</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ရက်စွဲ</th><th>အမျိုးအစား</th><th>ကဏ္ဍ</th><th>ငွေပမာဏ</th></tr></thead>
+            <tbody id="financeBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GRADES -->
+      <section id="tab-grades" class="hidden">
+        <div class="card">
+          <h3>ကုန်အမျိုးအစား / စပါးအဆင့်များ</h3>
+          <div class="row">
+            <input id="newGrade" placeholder="ဥပမာ ဆင်းသုခ (Special)" />
+            <button class="primary" onclick="addGrade()">ထပ်ထည့်မည်</button>
+          </div>
+          <div id="gradeList" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+      </section>
+
+      <!-- YIELD -->
+      <section id="tab-yield" class="hidden">
+        <div class="card">
+          <h3>ကြိတ်မှုအထွက်နှုန်း (%)</h3>
+          <div class="row">
+            <input id="yPaddy" type="number" step="0.1" placeholder="စပါးစုစုပေါင်း" />
+            <input id="yRice" type="number" step="0.1" placeholder="ဆန်ထွက်" />
+            <input id="yBroken" type="number" step="0.1" placeholder="ဆန်ကွဲ" />
+            <input id="yBran" type="number" step="0.1" placeholder="ဖွဲ / ဖွဲနု" />
+          </div>
+          <button class="primary" onclick="calcYield()">တွက်မည်</button>
+          <div id="yieldOut" style="margin-top:12px;font-weight:700;"></div>
+        </div>
+      </section>
+
+      <!-- VOUCHER -->
+      <section id="tab-voucher" class="hidden">
+        <div class="card no-print">
+          <h3>Voucher / Print Preview</h3>
+          <div class="row">
+            <select id="vLotSelect" onchange="renderVoucher()"></select>
+            <button class="primary" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+        <div class="voucher" id="voucherBox">Lot ရွေးပါ</div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="hidden">
+        <div class="card">
+          <h3>Role &amp; Milling Settings</h3>
+          <div class="row">
+            <select id="roleSelect">
+              <option>Owner</option><option>Manager</option><option>Accountant</option><option>Operator</option>
+            </select>
+            <input id="rateInput" type="number" placeholder="တစ်အိတ် ကြိတ်ခ (ကျပ်)" />
+            <input id="prefixInput" placeholder="Voucher Prefix (ဥပမာ RM-)" />
+          </div>
+          <button class="primary" onclick="saveSettings()">သိမ်းမည်</button>
+        </div>
+        <div class="card">
+          <h3>ဖုန်းမှ Laptop သို့ Data ကူးပြောင်းရန်</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button onclick="exportJSON()">Export JSON</button>
+            <button onclick="exportCSV()">Export Lots CSV</button>
+            <input type="file" id="importJson" accept=".json" onchange="importJSON(event)" />
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
-</header>
-
-<main>
-  <section id="tab-dash">
-    <div class="grid" id="kpis"></div>
-    <div class="card">
-      <h3>လတ်တလော စပါးပုံများ</h3>
-      <div style="overflow:auto">
-        <table>
-          <thead><tr><th>ပုံ/Lot</th><th>ပိုင်ရှင် / အရင်းအမြစ်</th><th>အိတ်</th><th>အစိုဓာတ်</th><th>အဆင့်</th><th>ခန့်မှန်းကြိတ်ခ</th></tr></thead>
-          <tbody id="dashLots"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="tab-lots" class="hidden">
-    <div class="card" style="margin-bottom:14px">
-      <h3>စပါးပုံ အသစ်ထည့်ရန်</h3>
-      <div class="row">
-        <input id="lotCode" placeholder="Lot (ဥပမာ LOT-01)" />
-        <input id="lotOwner" placeholder="ပိုင်ရှင် / ကျေးရွာ" />
-        <input id="lotBags" type="number" placeholder="စပါးအိတ်" />
-        <input id="lotMoisture" type="number" step="0.1" placeholder="အစိုဓာတ် %" />
-        <select id="lotStage">
-          <option value="လက်ခံ">လက်ခံ</option>
-          <option value="ကြိတ်ဆဲ">ကြိတ်ဆဲ</option>
-          <option value="ပြီးစီး">ပြီးစီး</option>
-        </select>
-        <select id="lotPay">
-          <option>Cash</option><option>KPay</option><option>Wave</option><option>KBZ</option><option>AYA</option>
-        </select>
-      </div>
-      <button class="primary" onclick="addLot()">သိမ်းမည်</button>
-    </div>
-    <div class="card" style="overflow:auto">
-      <table>
-        <thead><tr><th>Lot</th><th>ပိုင်ရှင်</th><th>အိတ်</th><th>အစိုဓာတ်</th><th>ငွေချေ</th><th>အဆင့်</th><th>ပြောင်းရန်</th></tr></thead>
-        <tbody id="lotsBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-stock" class="hidden">
-    <div class="card" style="margin-bottom:14px">
-      <h3>စပါး ရ/ထုတ်/ကျန် & တောင်းသွပ်ကန် မှတ်တမ်း</h3>
-      <div class="row">
-        <input id="stDate" type="date" />
-        <select id="stType">
-          <option value="အဝင်">အဝင် (စပါး)</option>
-          <option value="အထွက်">အထွက် (ဆန်/စပါး)</option>
-          <option value="တောင်းသွပ်ကန်">တောင်းသွပ်ကန် ကိုင်ထားမှု</option>
-        </select>
-        <input id="stQty" type="number" step="0.1" placeholder="အရေအတွက် / တောင်း" />
-        <input id="stNote" placeholder="မှတ်ချက်" />
-      </div>
-      <button class="primary" onclick="addStock()">မှတ်တမ်းထည့်မည်</button>
-    </div>
-    <div class="card" style="overflow:auto">
-      <table>
-        <thead><tr><th>ရက်စွဲ</th><th>အမျိုးအစား</th><th>ပမာဏ</th><th>မှတ်ချက်</th></tr></thead>
-        <tbody id="stockBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-yield" class="hidden">
-    <div class="card">
-      <h3>ကြိတ်မှုအထွက်နှုန်း တွက်ချက်ရန် (%)</h3>
-      <div class="row">
-        <input id="yPaddy" type="number" step="0.1" placeholder="စပါးစုစုပေါင်း (တင်း/ပိဿာ)" />
-        <input id="yRice" type="number" step="0.1" placeholder="ဆန်ထွက်" />
-        <input id="yBroken" type="number" step="0.1" placeholder="ဆန်ကွဲ" />
-        <input id="yBran" type="number" step="0.1" placeholder="ဖွဲ / ဖွဲနု" />
-      </div>
-      <button class="primary" onclick="calcYield()">တွက်မည်</button>
-      <div id="yieldResult" style="margin-top:12px;font-size:15px;"></div>
-    </div>
-  </section>
-
-  <section id="tab-settings" class="hidden">
-    <div class="card" style="margin-bottom:14px">
-      <h3>ကြိတ်ခနှုန်း & Role Settings</h3>
-      <div class="row">
-        <input id="ratePerBag" type="number" placeholder="တစ်အိတ် ကြိတ်ခ (ကျပ်)" />
-        <input id="operatorRole" placeholder="အသုံးပြုသူ Role (ဥပမာ Manager)" />
-      </div>
-      <button class="primary" onclick="saveSettings()">သိမ်းမည်</button>
-    </div>
-    <div class="card">
-      <h3>ဖုန်းမှ Laptop သို့ Data ကူးပြောင်းရန် (Backup / Restore)</h3>
-      <div class="actions">
-        <button onclick="exportData()">Export JSON Backup</button>
-        <input type="file" id="importFile" accept=".json" onchange="importData(event)" />
-      </div>
-    </div>
-  </section>
-</main>
 
 <script>
-const KEY = 'ricemill_standalone_v1';
+const KEY = 'ricemill_full_suite_v1';
+const STAGES = ['လက်ခံ', 'ကြိတ်ဆဲ', 'အဆင့်စစ်', 'ထုပ်ပိုး', 'ပြီးစီး'];
 const state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-  lots: [], stocks: [], settings: { ratePerBag: 1500, role: 'Owner' }
+  dark:false, lots:[], trades:[], stocks:[], finances:[],
+  grades:['ဆင်းသုခ', 'ဧည့်မထ', 'ပေါ်ဆန်း'],
+  settings:{ role:'Owner', rate:1500, prefix:'RM-' }
 };
 
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
+function toggleTheme(){ state.dark = !state.dark; save(); }
 
-document.querySelectorAll('.tabs button').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+document.querySelectorAll('.nav-btn').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
     document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
+    hdrTitle.textContent = b.textContent;
+    document.getElementById('sidebar').classList.remove('open');
   };
 });
 
-function addLot() {
-  const code = lotCode.value.trim();
-  const bags = Number(lotBags.value || 0);
-  if (!code || !bags) return alert('Lot နဲ့ အိတ်အရေအတွက် ထည့်ပါ');
+function addLot(){
+  const code = lotCode.value.trim(), bags = Number(lotBags.value || 0);
+  if(!code || !bags) return alert('Lot နဲ့ အိတ် ထည့်ပါ');
   state.lots.unshift({
-    id: Date.now(), code, owner: lotOwner.value.trim() || '-', bags,
-    moisture: lotMoisture.value || '-', stage: lotStage.value, pay: lotPay.value
+    id:Date.now(), code, owner:lotOwner.value.trim()||'-', bags,
+    moisture:lotMoist.value||'-', grade:lotGrade.value, pay:lotPay.value, stepIdx:0
   });
-  lotCode.value = lotOwner.value = lotBags.value = lotMoisture.value = '';
+  lotCode.value = lotOwner.value = lotBags.value = lotMoist.value = '';
   save();
 }
-
-function cycleStage(id) {
-  const order = ['လက်ခံ', 'ကြိတ်ဆဲ', 'ပြီးစီး'];
-  const item = state.lots.find(x => x.id === id);
-  if (!item) return;
-  item.stage = order[(order.indexOf(item.stage) + 1) % order.length];
+function nextStep(id){
+  const l = state.lots.find(x => x.id === id);
+  if(!l) return;
+  l.stepIdx = (l.stepIdx + 1) % STAGES.length;
   save();
 }
-
-function addStock() {
+function addTrade(){
+  const amt = Number(trAmt.value || 0);
+  if(!amt) return alert('ငွေပမာဏ ထည့်ပါ');
+  state.trades.unshift({ date:trDate.value||today(), type:trType.value, party:trParty.value||'-', qty:Number(trQty.value||0), amt });
+  trParty.value = trQty.value = trAmt.value = '';
+  save();
+}
+function addStock(){
   const qty = Number(stQty.value || 0);
-  if (!qty) return alert('ပမာဏ ထည့်ပါ');
-  state.stocks.unshift({ date: stDate.value || new Date().toISOString().slice(0,10), type: stType.value, qty, note: stNote.value.trim() });
+  if(!qty) return alert('ပမာဏ ထည့်ပါ');
+  state.stocks.unshift({ date:stDate.value||today(), type:stType.value, qty, note:stNote.value||'-' });
   stQty.value = stNote.value = '';
   save();
 }
-
-function calcYield() {
-  const p = Number(yPaddy.value || 0);
-  if (!p) return;
-  const r = Number(yRice.value || 0), b = Number(yBroken.value || 0), br = Number(yBran.value || 0);
-  yieldResult.innerHTML = `ဆန်: <b>${(r/p*100).toFixed(1)}%</b> | ဆန်ကွဲ: <b>${(b/p*100).toFixed(1)}%</b> | ဖွဲ/ဖွဲနု: <b>${(br/p*100).toFixed(1)}%</b>`;
-}
-
-function saveSettings() {
-  state.settings.ratePerBag = Number(ratePerBag.value || 1500);
-  state.settings.role = operatorRole.value.trim() || 'Owner';
+function addFinance(){
+  const amt = Number(fnAmt.value || 0);
+  if(!amt) return alert('ငွေပမာဏ ထည့်ပါ');
+  state.finances.unshift({ date:fnDate.value||today(), type:fnType.value, cat:fnCat.value||'-', amt });
+  fnCat.value = fnAmt.value = '';
   save();
-  alert('သိမ်းပြီးပါပြီ');
 }
-
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+function addGrade(){
+  const g = newGrade.value.trim();
+  if(!g) return;
+  state.grades.push(g); newGrade.value = ''; save();
+}
+function calcYield(){
+  const p = Number(yPaddy.value||0); if(!p) return;
+  const r = Number(yRice.value||0), b = Number(yBroken.value||0), br = Number(yBran.value||0);
+  yieldOut.textContent = `ဆန် ${(r/p*100).toFixed(1)}% | ဆန်ကွဲ ${(b/p*100).toFixed(1)}% | ဖွဲ/ဖွဲနု ${(br/p*100).toFixed(1)}%`;
+}
+function saveSettings(){
+  state.settings.role = roleSelect.value;
+  state.settings.rate = Number(rateInput.value||1500);
+  state.settings.prefix = prefixInput.value.trim()||'RM-';
+  save(); alert('သိမ်းပြီးပါပြီ');
+}
+function exportJSON(){
+  dl(JSON.stringify(state,null,2), `ricemill-full-${today()}.json`, 'application/json');
+}
+function exportCSV(){
+  const rows = [['Lot','Owner','Bags','Moisture','Grade','Stage','Pay'], ...state.lots.map(l=>[l.code,l.owner,l.bags,l.moisture,l.grade,STAGES[l.stepIdx],l.pay])];
+  dl(rows.map(r=>r.join(',')).join('\n'), `ricemill-lots-${today()}.csv`, 'text/csv');
+}
+function importJSON(e){
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ localStorage.setItem(KEY, JSON.stringify(JSON.parse(rd.result))); location.reload(); }catch{ alert('JSON မမှန်ပါ'); } };
+  rd.readAsText(f);
+}
+function dl(content, name, type){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `ricemill-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+  a.href = URL.createObjectURL(new Blob([content],{type}));
+  a.download = name; a.click();
 }
-
-function importData(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      localStorage.setItem(KEY, JSON.stringify(data));
-      location.reload();
-    } catch { alert('JSON ဖိုင် မမှန်ပါ'); }
-  };
-  reader.readAsText(file);
+function today(){ return new Date().toISOString().slice(0,10); }
+function stepsHtml(idx){
+  return `<div class="steps">${STAGES.map((s,i)=>`<span class="step ${i<=idx?'done':''}">${s}</span>`).join('')}</div>`;
 }
+function renderVoucher(){
+  const l = state.lots.find(x => String(x.id) === vLotSelect.value);
+  if(!l){ voucherBox.innerHTML = 'Lot မှတ်တမ်း မရှိသေးပါ'; return; }
+  const fee = l.bags * state.settings.rate;
+  voucherBox.innerHTML = `
+    <h4>${state.settings.prefix}${l.code} — ကြိတ်ခ ဘောက်ချာ</h4>
+    <p>ပိုင်ရှင်: <b>${l.owner}</b> | အမျိုးအစား: <b>${l.grade}</b></p>
+    <p>စပါးအိတ်: <b>${l.bags}</b> | အစိုဓာတ်: <b>${l.moisture}%</b> | အဆင့်: <b>${STAGES[l.stepIdx]}</b></p>
+    <p>ခန့်မှန်းကြိတ်ခ: <b>${fee.toLocaleString()} ကျပ်</b> (${l.pay})</p>
+  `;
+}
+function render(){
+  document.body.classList.toggle('dark', !!state.dark);
+  hdrRole.textContent = `Role: ${state.settings.role}`;
+  roleSelect.value = state.settings.role;
+  rateInput.value = state.settings.rate;
+  prefixInput.value = state.settings.prefix;
 
-function render() {
-  const totalBags = state.lots.reduce((s, x) => s + Number(x.bags || 0), 0);
-  const estFee = totalBags * Number(state.settings.ratePerBag || 0);
-  const tinStock = state.stocks.reduce((s, x) => x.type === 'အဝင်' ? s + x.qty : x.type === 'အထွက်' ? s - x.qty : s, 0);
-  const tankHold = state.stocks.filter(x => x.type === 'တောင်းသွပ်ကန်').reduce((s, x) => s + x.qty, 0);
+  const bags = state.lots.reduce((s,x)=>s+Number(x.bags||0),0);
+  const fee = bags * Number(state.settings.rate||0);
+  const stockNet = state.stocks.reduce((s,x)=>x.type==='အဝင်'?s+x.qty:x.type==='အထွက်'?s-x.qty:s,0);
+  const tank = state.stocks.filter(x=>x.type==='တောင်းသွပ်ကန်').reduce((s,x)=>s+x.qty,0);
+  const finNet = state.finances.reduce((s,x)=>x.type==='ဝင်ငွေ'?s+x.amt:s-x.amt,0);
 
   kpis.innerHTML = `
-    <div class="card"><div class="label">စုစုပေါင်း စပါးအိတ်</div><div class="val">${totalBags}</div></div>
-    <div class="card"><div class="label">ခန့်မှန်း ကြိတ်ခ</div><div class="val">${estFee.toLocaleString()}</div></div>
-    <div class="card"><div class="label">လက်ကျန် (ရ/ထုတ်)</div><div class="val">${tinStock}</div></div>
-    <div class="card"><div class="label">တောင်းသွပ်ကန်</div><div class="val">${tankHold}</div></div>
+    <div class="card"><div class="label">စပါးအိတ်</div><div class="val">${bags}</div></div>
+    <div class="card"><div class="label">ခန့်မှန်းကြိတ်ခ</div><div class="val">${fee.toLocaleString()}</div></div>
+    <div class="card"><div class="label">ဂိုထောင် လက်ကျန်</div><div class="val">${stockNet}</div></div>
+    <div class="card"><div class="label">တောင်းသွပ်ကန်</div><div class="val">${tank}</div></div>
+    <div class="card"><div class="label">ငွေရေး Balance</div><div class="val">${finNet.toLocaleString()}</div></div>
   `;
 
-  dashLots.innerHTML = state.lots.slice(0,8).map(x => `
-    <tr><td>${x.code}</td><td>${x.owner}</td><td>${x.bags}</td><td>${x.moisture}%</td><td><span class="badge">${x.stage}</span></td><td>${(x.bags*state.settings.ratePerBag).toLocaleString()}</td></tr>
-  `).join('') || '<tr><td colspan="6">မှတ်တမ်း မရှိသေးပါ</td></tr>';
+  dashLots.innerHTML = state.lots.slice(0,8).map(l=>`<tr><td>${l.code}</td><td>${l.owner}</td><td>${l.bags}</td><td>${l.moisture}%</td><td>${stepsHtml(l.stepIdx)}</td><td>${(l.bags*state.settings.rate).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="6">မှတ်တမ်း မရှိသေးပါ</td></tr>';
+  lotsBody.innerHTML = state.lots.map(l=>`<tr><td>${l.code}</td><td>${l.owner}</td><td>${l.bags}</td><td>${l.moisture}%</td><td>${STAGES[l.stepIdx]}</td><td>${l.pay}</td><td>${stepsHtml(l.stepIdx)}</td><td><button onclick="nextStep(${l.id})">Next Step</button></td></tr>`).join('') || '<tr><td colspan="8">မှတ်တမ်း မရှိသေးပါ</td></tr>';
+  tradeBody.innerHTML = state.trades.map(t=>`<tr><td>${t.date}</td><td>${t.type}</td><td>${t.party}</td><td>${t.qty}</td><td>${t.amt.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5">မှတ်တမ်း မရှိသေးပါ</td></tr>';
+  stockBody.innerHTML = state.stocks.map(s=>`<tr><td>${s.date}</td><td>${s.type}</td><td>${s.qty}</td><td>${s.note}</td></tr>`).join('') || '<tr><td colspan="4">မှတ်တမ်း မရှိသေးပါ</td></tr>';
+  financeBody.innerHTML = state.finances.map(f=>`<tr><td>${f.date}</td><td>${f.type}</td><td>${f.cat}</td><td>${f.amt.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="4">မှတ်တမ်း မရှိသေးပါ</td></tr>';
 
-  lotsBody.innerHTML = state.lots.map(x => `
-    <tr><td>${x.code}</td><td>${x.owner}</td><td>${x.bags}</td><td>${x.moisture}%</td><td>${x.pay}</td><td><span class="badge">${x.stage}</span></td><td><button onclick="cycleStage(${x.id})">Next Stage</button></td></tr>
-  `).join('') || '<tr><td colspan="7">မှတ်တမ်း မရှိသေးပါ</td></tr>';
-
-  stockBody.innerHTML = state.stocks.map(x => `
-    <tr><td>${x.date}</td><td>${x.type}</td><td>${x.qty}</td><td>${x.note || '-'}</td></tr>
-  `).join('') || '<tr><td colspan="4">မှတ်တမ်း မရှိသေးပါ</td></tr>';
-
-  ratePerBag.value = state.settings.ratePerBag;
-  operatorRole.value = state.settings.role;
+  lotGrade.innerHTML = state.grades.map(g=>`<option>${g}</option>`).join('');
+  gradeList.innerHTML = state.grades.map(g=>`<span class="step done">${g}</span>`).join('');
+  vLotSelect.innerHTML = state.lots.map(l=>`<option value="${l.id}">${state.settings.prefix}${l.code} - ${l.owner}</option>`).join('');
+  renderVoucher();
 }
 render();
 </script>
